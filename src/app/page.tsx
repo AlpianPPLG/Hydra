@@ -19,12 +19,20 @@ import { useHydrationPlan } from "@/hooks/useHydrationPlan";
 import { PlannerSummaryCard } from "@/components/features/hydration/PlannerSummaryCard";
 import { generateInsights } from "@/lib/insights";
 import { InsightsPanel } from "@/components/features/hydration/InsightsPanel";
-import { expectedByNow } from "@/lib/adherence";
 
 export default function Home() {
-  const { state, progress, addWater, removeRecord, setGoal, isCompleted } = useHydration();
-  const { settings, updateSettings, requestPermission } = useReminder(isCompleted);
-  const { plan, totalPlanned, setDailyGoalMl, enable, applyPreset, resetEven } = useHydrationPlan();
+  const { state, progress, addWater, removeRecord, setGoal } = useHydration();
+  const { plan, totalPlanned, setDailyGoalMl, enable, applyPreset, resetEven, getExpectedByTime } = useHydrationPlan();
+
+  const expectedByNowMl = plan.enabled ? getExpectedByTime(new Date()) : 0;
+
+  const { settings, updateSettings, requestPermission } = useReminder(progress >= 100, {
+    todayRecords: state.history,
+    currentIntakeMl: state.currentIntake,
+    dailyGoalMl: state.dailyGoal,
+    plannerEnabled: plan.enabled,
+    expectedByNowMl,
+  });
 
   const [goalInput, setGoalInput] = useState(state.dailyGoal.toString());
 
@@ -37,7 +45,6 @@ export default function Home() {
     }
   };
 
-  const expectedByNowMl = plan.enabled ? expectedByNow(plan, new Date()) : 0;
 
   const insights = generateInsights({
     now: new Date(),

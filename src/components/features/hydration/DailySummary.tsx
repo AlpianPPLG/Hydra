@@ -15,7 +15,7 @@ export function DailySummary({ history, onRemove }: DailySummaryProps) {
     return (
         <Card className="h-full border-none shadow-none bg-secondary/20">
             <CardHeader>
-                <CardTitle className="text-lg font-medium">Today's Log</CardTitle>
+                <CardTitle className="text-lg font-medium">Today&apos;s Log</CardTitle>
             </CardHeader>
             <CardContent>
                 {history.length === 0 ? (

@@ -13,6 +13,14 @@ export const reminderSchema = z.object({
     endTime: z.string().regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, "Invalid time format (HH:MM)"),
     sound: z.boolean().optional(),
     vibration: z.boolean().optional(),
+
+    adaptiveEnabled: z.boolean().optional(),
+    adaptiveSensitivity: z.enum(["low", "medium", "high"]).optional(),
+    adaptiveMinIntervalMinutes: z.coerce.number().min(10).max(240).optional(),
+    adaptiveMaxIntervalMinutes: z.coerce.number().min(10).max(240).optional(),
+    adaptiveQuietHoursStart: z.string().regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, "Invalid time format (HH:MM)").optional(),
+    adaptiveQuietHoursEnd: z.string().regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, "Invalid time format (HH:MM)").optional(),
+    adaptiveDailyNudgeLimit: z.coerce.number().min(0).max(50).optional(),
 });
 
 const beverageTypeEnum = z.enum([

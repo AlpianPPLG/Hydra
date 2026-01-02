@@ -52,6 +52,15 @@ export interface ReminderSettings {
   endTime: string; // "20:00"
   sound: boolean;
   vibration: boolean;
+
+  // Smart/Adaptive mode
+  adaptiveEnabled?: boolean;
+  adaptiveSensitivity?: "low" | "medium" | "high";
+  adaptiveMinIntervalMinutes?: number;
+  adaptiveMaxIntervalMinutes?: number;
+  adaptiveQuietHoursStart?: string; // "22:00"
+  adaptiveQuietHoursEnd?: string; // "07:00"
+  adaptiveDailyNudgeLimit?: number;
 }
 
 // Hydration planner

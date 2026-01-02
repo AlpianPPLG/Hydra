@@ -9,7 +9,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Separator } from "@/components/ui/separator";
 import { Slider } from "@/components/ui/slider";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -34,9 +33,7 @@ import {
     User,
     Target,
     Bell,
-    Palette,
     Download,
-    Upload,
     Trash2,
     RefreshCw,
     Info,
@@ -45,13 +42,13 @@ import {
     Thermometer,
     Scale,
 } from "lucide-react";
-import { ACTIVITY_MULTIPLIERS, CLIMATE_MULTIPLIERS, ML_PER_KG_BASE } from "@/lib/constants";
+import { ACTIVITY_MULTIPLIERS, CLIMATE_MULTIPLIERS } from "@/lib/constants";
 import { calculateRecommendedIntake, exportToJson, formatDate } from "@/lib/utils";
 
 export default function SettingsPage() {
     const { state, setGoal, resetDay } = useHydration();
     const { settings: reminderSettings, updateSettings: updateReminder, requestPermission } = useReminder(false);
-    const { profile, updateProfile, resetProfile } = useProfile();
+    const { profile, updateProfile } = useProfile();
 
     const [goalInput, setGoalInput] = useState(state.dailyGoal.toString());
     const [weightInput, setWeightInput] = useState(profile.weight?.toString() || "70");
@@ -79,7 +76,7 @@ export default function SettingsPage() {
         setGoal(recommendedIntake);
     };
 
-    const handleProfileUpdate = (field: string, value: any) => {
+    const handleProfileUpdate = (field: string, value: unknown) => {
         updateProfile({ [field]: value });
     };
 
@@ -393,7 +390,7 @@ export default function SettingsPage() {
                             </DialogTrigger>
                             <DialogContent>
                                 <DialogHeader>
-                                    <DialogTitle>Reset Today's Data?</DialogTitle>
+                                    <DialogTitle>Reset Today&apos;s Data?</DialogTitle>
                                     <DialogDescription>
                                         This will clear all water intake logged today. This action cannot be undone.
                                     </DialogDescription>

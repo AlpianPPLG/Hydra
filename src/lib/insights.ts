@@ -100,6 +100,48 @@ export function generateInsights(input: InsightsInput): Insight[] {
     });
   }
 
+  // 2b) Planner analytics (7d/30d)
+  if (input.plannerAnalytics && (input.plannerAnalytics.days7d > 0 || input.plannerAnalytics.days30d > 0)) {
+    const a7 = clamp(input.plannerAnalytics.rate7d, 0, 100);
+    const a30 = clamp(input.plannerAnalytics.rate30d, 0, 100);
+
+    insights.push({
+      id: "planner-adherence-7d",
+      category: "adherence",
+      severity: a7 >= 70 ? "success" : a7 >= 45 ? "warning" : "danger",
+      title: "Planner adherence (7 days)",
+      description: `On-track days dalam 7 hari terakhir: ${a7}% (berdasarkan ${input.plannerAnalytics.days7d} hari).`,
+      metricLabel: "Adherence",
+      metricValue: `${a7}%`,
+      actions: [{ label: "View Planner Analytics", href: "/statistics" }],
+    });
+
+    insights.push({
+      id: "planner-adherence-30d",
+      category: "adherence",
+      severity: a30 >= 70 ? "success" : a30 >= 45 ? "warning" : "danger",
+      title: "Planner adherence (30 days)",
+      description: `On-track days dalam 30 hari terakhir: ${a30}% (berdasarkan ${input.plannerAnalytics.days30d} hari).`,
+      metricLabel: "Adherence",
+      metricValue: `${a30}%`,
+      actions: [{ label: "Open Planner", href: "/planner" }],
+    });
+
+    // Data quality hint about snapshots
+    if (input.planner.enabled && input.plannerAnalytics.snapshotDays === 0) {
+      insights.push({
+        id: "planner-snapshots-missing",
+        category: "planner",
+        severity: "info",
+        title: "Plan snapshots belum ada",
+        description: "Planner analytics pakai plan yang sekarang untuk tanggal-tanggal lama. Simpan snapshot harian biar expected-vs-actual lebih akurat.",
+        actions: [
+          { label: "Open Planner", href: "/planner" },
+        ],
+      });
+    }
+  }
+
   // 3) Trend: last 7 days vs prev 7 days (needs 14)
   const compactDays = input.weeklyHistory.map((d) => ({ totalIntake: d.totalIntake, completed: d.completed }));
   const cmp = compareWindows(compactDays, 7);

@@ -31,9 +31,9 @@ export function AdherencePanel(props: {
   const { status, delta } = useMemo(() => adherenceStatus(plan.enabled, currentIntakeMl, expectedNow), [plan.enabled, currentIntakeMl, expectedNow]);
 
   const plannedTotal = useMemo(() => plannedHourly.reduce((a, b) => a + b, 0), [plannedHourly]);
-  const score = useMemo(() => adherenceScore(plan.enabled, currentIntakeMl, plannedTotal), [plan.enabled, currentIntakeMl, plannedTotal]);
+  const score = useMemo(() => adherenceScore(plan.enabled, currentIntakeMl, plannedTotal), [currentIntakeMl, plannedTotal]);
 
-  const rec = useMemo(() => catchUpRecommendation(plan.enabled, currentIntakeMl, expectedNow, plan, new Date()), [plan.enabled, currentIntakeMl, expectedNow, plan]);
+  const rec = useMemo(() => catchUpRecommendation(plan.enabled, currentIntakeMl, expectedNow, plan, new Date()), [currentIntakeMl, expectedNow, plan]);
 
   const statusBadge = useMemo(() => {
     if (!plan.enabled) return { label: "Planner off", variant: "secondary" as const };

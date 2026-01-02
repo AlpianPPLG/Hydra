@@ -18,6 +18,12 @@ export interface PlannerAdherenceRates {
   days30d: number;
 }
 
+export interface PlannerTrendPoint {
+  date: string; // YYYY-MM-DD (end of window)
+  rate7d: number; // 0-100
+  rate30d: number; // 0-100
+}
+
 function clamp(n: number, min: number, max: number) {
   return Math.min(max, Math.max(min, n));
 }
@@ -65,4 +71,45 @@ export function computePlannerAdherenceRates(rows: PlannerDailyAnalyticsRow[]) :
     days7d: s7.days,
     days30d: s30.days,
   };
+}
+
+function computeRate(windowRows: PlannerDailyAnalyticsRow[], toleranceMl = 150) {
+  if (windowRows.length === 0) return 0;
+  const ok = windowRows.filter((r) => r.deltaMl >= -toleranceMl).length;
+  return Math.round((ok / windowRows.length) * 100);
+}
+
+export function buildPlannerTrendSeries(rows: PlannerDailyAnalyticsRow[], maxPoints = 60): PlannerTrendPoint[] {
+  // rows is newest-first; create oldest-first for rolling windows
+  const ordered = rows.slice().sort((a, b) => a.date.localeCompare(b.date));
+  const points: PlannerTrendPoint[] = [];
+
+  for (let i = 0; i < ordered.length; i++) {
+    const end = ordered[i];
+    const last7 = ordered.slice(Math.max(0, i - 6), i + 1);
+    const last30 = ordered.slice(Math.max(0, i - 29), i + 1);
+
+    points.push({
+      date: end.date,
+      rate7d: computeRate(last7),
+      rate30d: computeRate(last30),
+    });
+  }
+
+  // return newest last, but cap points
+  return points.slice(-maxPoints);
+}
+
+export function buildPlannerAnalyticsCsvRows(rows: PlannerDailyAnalyticsRow[]) {
+  return rows
+    .slice()
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .map((r) => ({
+      date: r.date,
+      expectedTotalMl: r.expectedTotalMl,
+      actualTotalMl: r.actualTotalMl,
+      deltaMl: r.deltaMl,
+      adherencePct: r.adherencePct,
+      onTrack: r.deltaMl >= -150 ? "Yes" : "No",
+    }));
 }

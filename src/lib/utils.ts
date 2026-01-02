@@ -1,7 +1,7 @@
 import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
 import { format, startOfWeek, endOfWeek, eachDayOfInterval, subDays, isToday, isSameDay, parseISO } from "date-fns"
-import { DailyStats, BeverageType, IntakeRecord, WeeklyStats, MonthlyStats } from "@/types/hydration"
+import { DailyStats, BeverageType, IntakeRecord, WeeklyStats } from "@/types/hydration"
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))

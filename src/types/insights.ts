@@ -32,5 +32,11 @@ export interface InsightsInput {
     plannedTotalMl: number;
     expectedByNowMl: number;
   };
+  plannerAnalytics?: {
+    rate7d: number;
+    rate30d: number;
+    days7d: number;
+    days30d: number;
+    snapshotDays: number;
+  };
 }
-

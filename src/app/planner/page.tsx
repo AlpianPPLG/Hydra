@@ -5,18 +5,28 @@ import { useHydrationPlan } from "@/hooks/useHydrationPlan";
 import { PlannerEditor } from "@/components/features/planner/PlannerEditor";
 import { PlannerPreview } from "@/components/features/planner/PlannerPreview";
 import { AdherencePanel } from "@/components/features/planner/AdherencePanel";
+import { PlannerAnalyticsPanel } from "@/components/features/planner/PlannerAnalyticsPanel";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { toast } from "sonner";
 import { useReminder } from "@/hooks/useReminder";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { usePlanHistory } from "@/hooks/usePlanHistory";
 
 export default function PlannerPage() {
   const { state, isCompleted } = useHydration();
-  const { settings: reminderSettings } = useReminder(isCompleted);
   const { plan, enable, setDailyGoalMl, setStrategy, setHourTarget, resetEven, applyPreset, getExpectedByTime } = useHydrationPlan();
+  const { planHistory } = usePlanHistory();
 
   const expectedByNow = plan.enabled ? getExpectedByTime(new Date()) : 0;
+
+  const { settings: reminderSettings } = useReminder(isCompleted, {
+    todayRecords: state.history,
+    currentIntakeMl: state.currentIntake,
+    dailyGoalMl: state.dailyGoal,
+    plannerEnabled: plan.enabled,
+    expectedByNowMl: expectedByNow,
+  });
 
   return (
     <div className="max-w-6xl mx-auto space-y-6 pb-10 animate-in fade-in slide-in-from-bottom-4 duration-700">
@@ -45,6 +55,8 @@ export default function PlannerPage() {
               setHourTarget(hour, target);
             }}
           />
+
+          <PlannerAnalyticsPanel history={state.weeklyHistory} plan={plan} planHistory={planHistory} />
         </div>
 
         <div className="lg:col-span-4 space-y-6">

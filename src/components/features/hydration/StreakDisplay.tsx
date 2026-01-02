@@ -103,7 +103,7 @@ export function StreakDisplay({
                                 </motion.div>
                             </TooltipTrigger>
                             <TooltipContent>
-                                <p>Total days you've completed your goal</p>
+                                <p>Total days you&apos;ve completed your goal</p>
                             </TooltipContent>
                         </Tooltip>
                     </TooltipProvider>
@@ -129,4 +129,3 @@ export function StreakDisplay({
         </Card>
     );
 }
-

@@ -5,7 +5,7 @@ import { useLocalStorage } from "./useLocalStorage";
 import { StreakData } from "@/types/hydration";
 import { STORAGE_KEYS } from "@/lib/constants";
 import { formatDate, calculateStreak } from "@/lib/utils";
-import { subDays, startOfWeek, startOfMonth, isWithinInterval, parseISO } from "date-fns";
+import { startOfWeek, startOfMonth, isWithinInterval, parseISO } from "date-fns";
 
 const INITIAL_STREAK: StreakData = {
     currentStreak: 0,
@@ -96,4 +96,3 @@ export function useStreak(completedDates: string[], isCompletedToday: boolean) {
         streakAtRisk,
     };
 }
-

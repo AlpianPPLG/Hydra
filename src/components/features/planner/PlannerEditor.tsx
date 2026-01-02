@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { useForm, type SubmitHandler } from "react-hook-form";
+import { useForm, useWatch, type SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { hydrationPlanSchema, type HydrationPlanData } from "@/lib/schemas";
@@ -36,6 +36,8 @@ export function PlannerEditor(props: {
       strategy: plan.strategy,
     },
   });
+
+  const strategy = useWatch({ control: form.control, name: "strategy" });
 
   const onSubmit: SubmitHandler<PlannerSettingsForm> = (values) => {
     onUpdateAction({
@@ -95,7 +97,7 @@ export function PlannerEditor(props: {
               <div className="space-y-2">
                 <FormLabel>Strategy</FormLabel>
                 <Tabs
-                  value={form.watch("strategy")}
+                  value={strategy}
                   onValueChange={(v) => form.setValue("strategy", v as PlannerSettingsForm["strategy"], { shouldDirty: true })}
                 >
                   <TabsList className="grid w-full grid-cols-2">

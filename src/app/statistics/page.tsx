@@ -27,8 +27,9 @@ import { downloadTextFile, toCsv } from "@/lib/csv";
 import { expectedByNow } from "@/lib/adherence";
 import { generateInsights } from "@/lib/insights";
 import { InsightsPanel } from "@/components/features/hydration/InsightsPanel";
-import { buildPlannerDailyAnalytics, computePlannerAdherenceRates } from "@/lib/planner-analytics";
 import { usePlanHistory } from "@/hooks/usePlanHistory";
+import { PlannerAnalyticsPanel } from "@/components/features/planner/PlannerAnalyticsPanel";
+import { buildPlannerDailyAnalytics, computePlannerAdherenceRates, buildPlannerAnalyticsCsvRows } from "@/lib/planner-analytics";
 
 // Simple Bar Chart Component
 function SimpleBarChart({ data, maxValue }: { data: { label: string; value: number; color?: string }[]; maxValue: number }) {
@@ -90,6 +91,15 @@ export default function StatisticsPage() {
     const { plan } = useHydrationPlan();
     const { planHistory } = usePlanHistory();
 
+    const history30 = useMemo(() => state.weeklyHistory.slice(-30), [state.weeklyHistory]);
+
+    const trend7 = useMemo(() => computeTrend(history30, 7), [history30]);
+    const monthRollup = useMemo(() => computeMonthlyRollup(state.weeklyHistory, 30), [state.weeklyHistory]);
+
+    // Planner analytics (for insights)
+    const plannerDailyRows = useMemo(() => buildPlannerDailyAnalytics(state.weeklyHistory, plan, planHistory), [state.weeklyHistory, plan, planHistory]);
+    const plannerRates = useMemo(() => computePlannerAdherenceRates(plannerDailyRows), [plannerDailyRows]);
+
     // Insights for Statistics
     const insights = useMemo(() => {
         const expectedByNowMl = plan.enabled ? expectedByNow(plan, new Date()) : 0;
@@ -111,17 +121,15 @@ export default function StatisticsPage() {
                 plannedTotalMl: plan.schedule.reduce((s, x) => s + x.targetMl, 0),
                 expectedByNowMl,
             },
+            plannerAnalytics: {
+                rate7d: plannerRates.rate7d,
+                rate30d: plannerRates.rate30d,
+                days7d: plannerRates.days7d,
+                days30d: plannerRates.days30d,
+                snapshotDays: planHistory.length,
+            },
         });
-    }, [plan, state.currentIntake, state.dailyGoal, state.history.length, state.weeklyHistory, weeklyStats.completionRate]);
-
-    // Planner analytics
-    const plannerDailyRows = useMemo(() => buildPlannerDailyAnalytics(state.weeklyHistory, plan, planHistory), [state.weeklyHistory, plan, planHistory]);
-    const plannerRates = useMemo(() => computePlannerAdherenceRates(plannerDailyRows), [plannerDailyRows]);
-
-    const history30 = useMemo(() => state.weeklyHistory.slice(-30), [state.weeklyHistory]);
-
-    const trend7 = useMemo(() => computeTrend(history30, 7), [history30]);
-    const monthRollup = useMemo(() => computeMonthlyRollup(state.weeklyHistory, 30), [state.weeklyHistory]);
+    }, [plan, planHistory.length, plannerRates.days30d, plannerRates.days7d, plannerRates.rate30d, plannerRates.rate7d, state.currentIntake, state.dailyGoal, state.history.length, state.weeklyHistory, weeklyStats.completionRate]);
 
     // Calculate last 7 days data
     const last7DaysData = useMemo(() => {
@@ -213,6 +221,12 @@ export default function StatisticsPage() {
         ]);
 
         downloadTextFile(csv, `hydroflow-summary-full-${formatDate(new Date())}.csv`, "text/csv;charset=utf-8;");
+    };
+
+    const handleExportCsvPlannerAnalytics = () => {
+        const rows = buildPlannerAnalyticsCsvRows(plannerDailyRows);
+        const csv = toCsv([{ title: "Planner Analytics", rows: rows as unknown as Array<Record<string, unknown>> }]);
+        downloadTextFile(csv, `hydroflow-planner-analytics-${formatDate(new Date())}.csv`, "text/csv;charset=utf-8;");
     };
 
     return (
@@ -530,8 +544,8 @@ export default function StatisticsPage() {
                 <TabsContent value="beverages" className="space-y-6">
                     <Card>
                         <CardHeader>
-                            <CardTitle>Today's Beverage Breakdown</CardTitle>
-                            <CardDescription>What you've been drinking today</CardDescription>
+                            <CardTitle>Today&apos;s Beverage Breakdown</CardTitle>
+                            <CardDescription>What you&apos;ve been drinking today</CardDescription>
                         </CardHeader>
                         <CardContent>
                             {beverageStats.length === 0 ? (
@@ -582,79 +596,7 @@ export default function StatisticsPage() {
 
                 {/* Planner Analytics Tab */}
                 <TabsContent value="planner" className="space-y-6">
-                    <div className="grid gap-6 lg:grid-cols-3">
-                        <Card>
-                            <CardHeader>
-                                <CardTitle>Adherence (7d)</CardTitle>
-                                <CardDescription>Days on-track vs expected total</CardDescription>
-                            </CardHeader>
-                            <CardContent>
-                                <div className="text-4xl font-bold text-primary">{plannerRates.rate7d}%</div>
-                                <p className="text-sm text-muted-foreground mt-2">Based on {plannerRates.days7d} days</p>
-                                <p className="text-xs text-muted-foreground">On-track = delta ≥ -150ml</p>
-                            </CardContent>
-                        </Card>
-
-                        <Card>
-                            <CardHeader>
-                                <CardTitle>Adherence (30d)</CardTitle>
-                                <CardDescription>Days on-track vs expected total</CardDescription>
-                            </CardHeader>
-                            <CardContent>
-                                <div className="text-4xl font-bold text-primary">{plannerRates.rate30d}%</div>
-                                <p className="text-sm text-muted-foreground mt-2">Based on {plannerRates.days30d} days</p>
-                                <p className="text-xs text-muted-foreground">On-track = delta ≥ -150ml</p>
-                            </CardContent>
-                        </Card>
-
-                        <Card>
-                            <CardHeader>
-                                <CardTitle>Expected Total</CardTitle>
-                                <CardDescription>Based on current planner schedule</CardDescription>
-                            </CardHeader>
-                            <CardContent>
-                                <div className="text-4xl font-bold text-primary">{plan.schedule.reduce((s, x) => s + x.targetMl, 0)}ml</div>
-                                <p className="text-sm text-muted-foreground mt-2">Planner enabled: {plan.enabled ? "Yes" : "No"}</p>
-                            </CardContent>
-                        </Card>
-                    </div>
-
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Expected vs Actual (daily)</CardTitle>
-                            <CardDescription>Comparing your logged intake with planner expected total per day.</CardDescription>
-                        </CardHeader>
-                        <CardContent className="space-y-3">
-                            <div className="text-xs text-muted-foreground">
-                                Snapshot coverage: {planHistory.length} day(s). Jika masih 0, data lama akan memakai plan yang sekarang.
-                            </div>
-
-                            {plannerDailyRows.length === 0 ? (
-                                <p className="text-sm text-muted-foreground">No history yet. Come back after a few days of tracking.</p>
-                            ) : (
-                                plannerDailyRows.slice(0, 14).map((row) => (
-                                    <div key={row.date} className="flex items-center justify-between rounded-lg bg-secondary/30 p-3">
-                                        <div>
-                                            <div className="font-medium">{format(new Date(row.date), "MMM d")}</div>
-                                            <div className="text-xs text-muted-foreground">
-                                                Expected {row.expectedTotalMl}ml • Actual {row.actualTotalMl}ml
-                                            </div>
-                                        </div>
-                                        <div className="text-right">
-                                            <div className={`font-semibold ${row.deltaMl >= 0 ? "text-green-600" : row.deltaMl >= -150 ? "text-blue-600" : "text-red-600"}`}>
-                                                {row.deltaMl >= 0 ? "+" : ""}{row.deltaMl}ml
-                                            </div>
-                                            <div className="text-xs text-muted-foreground">{row.adherencePct}% of expected</div>
-                                        </div>
-                                    </div>
-                                ))
-                            )}
-
-                            <div className="text-xs text-muted-foreground">
-                                Catatan: analytics akan pakai snapshot plan per hari jika tersedia. Jika tidak ada snapshot untuk tanggal tertentu, fallback ke plan yang sekarang.
-                            </div>
-                        </CardContent>
-                    </Card>
+                    <PlannerAnalyticsPanel history={state.weeklyHistory} plan={plan} planHistory={planHistory} />
                 </TabsContent>
             </Tabs>
 
@@ -693,6 +635,10 @@ export default function StatisticsPage() {
                         <Button variant="default" onClick={handleExportCsvFullSummary}>
                             <Download className="w-4 h-4 mr-2" />
                             Export FULL summary (CSV)
+                        </Button>
+                        <Button variant="outline" onClick={handleExportCsvPlannerAnalytics}>
+                            <Download className="w-4 h-4 mr-2" />
+                            Export planner analytics (CSV)
                         </Button>
                     </div>
 

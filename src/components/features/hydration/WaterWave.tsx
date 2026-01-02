@@ -10,7 +10,6 @@ interface WaterWaveProps {
 
 export function WaterWave({ progress, className }: WaterWaveProps) {
     const clampedProgress = Math.min(100, Math.max(0, progress));
-    const waterLevel = 100 - clampedProgress;
 
     return (
         <div className={cn("relative w-32 h-32 overflow-hidden rounded-full", className)}>
